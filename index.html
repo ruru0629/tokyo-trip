@@ -858,6 +858,27 @@ header h1{padding-right:70px}
       </div>
     </div>
 
+
+    <div class="card">
+      <h3 style="margin-top:0">✈️ Visit Japan Web 填寫欄位（直接複製）</h3>
+      <div class="walk">
+        <div class="step">① 抵達日：2026-12-18；航空公司：Scoot；航班號只打數字：866；出發地：TAIPEI</div>
+        <div class="step">② 郵遞區號：1690072（按「以郵遞區號自動輸入」）</div>
+        <div class="step">③ 町字・番地：OKUBO 1CHOME-4-15 SL BLDG 402</div>
+        <div class="step">④ 住宿名稱：SUMIFUKU CITY HIDEOUT</div>
+        <div class="step">⑤ 日本聯絡電話（只打數字）：09021717888</div>
+        <div class="step">⑥ 入境目的：觀光；預定停留：3 夜</div>
+        <div class="step">⑦ 兩位都要各一個 QR，填完截圖存手機</div>
+      </div>
+      <h3>💳 台新方案切換計劃（每天只能切 1 次）</h3>
+      <div class="walk">
+        <div class="step">① 12/18 Day 1：維持「玩旅刷」——大額實體購物日，Bic Camera 用吉鶴、伊勢丹用 J 卡，超商小額用吉鶴感應</div>
+        <div class="step">② 12/19 Day 2 早上：切「Pay 著刷」——六本木市集攤位和餐廳掃 PayPay</div>
+        <div class="step">③ 12/20 Day 3：維持「Pay 著刷」——淺草吃喝掃碼</div>
+        <div class="step">④ 12/21 Day 4 早上：切回「玩旅刷」——機場免稅店實體刷卡</div>
+      </div>
+    </div>
+
     <div class="card">
       <h3 style="margin-top:0">🛒 購買清單 <span class="progress" data-progress="buy"></span></h3>
       <div data-check-group="buy">
@@ -1302,6 +1323,14 @@ header h1{padding-right:70px}
   });
   updateProgress();
 })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
