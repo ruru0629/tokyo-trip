@@ -351,7 +351,7 @@ header h1{padding-right:70px}
     </div>
     <label class="field" for="led-name">名稱</label>
     <input id="led-name" type="text" placeholder="例如：LE LABO 護手霜">
-    <label class="field" for="led-card">刷卡（選卡後自動計算剩餘額度）</label>
+    <label class="field" for="led-card">付款方式（選卡自動算額度、選現金自動扣餘額）</label>
     <select id="led-card">
       <option value="jiho-hot">聯邦吉鶴卡（熱門商店）· 上限 NT$20,000</option>
       <option value="fubon">富邦 J 卡 · 加碼上限 NT$33,333（單筆滿 NT$1,000 自動算加碼）</option>
@@ -359,7 +359,8 @@ header h1{padding-right:70px}
       <option value="jiho">聯邦吉鶴卡（一般感應）· 上限 NT$40,000</option>
       <option value="taishin-pay">台新 Pay+（掃碼）· 淨 3.8%</option>
       <option value="taishin">台新 Richart 卡（實體刷卡）· 無上限</option>
-      <option value="cash">現金／其他</option>
+      <option value="cash">現金（日圓）· 自動扣現金餘額</option>
+      <option value="other">其他</option>
     </select>
     <div class="row2">
       <div>
@@ -381,6 +382,12 @@ header h1{padding-right:70px}
       <div class="box"><b>依分類</b><div id="led-by-cat">尚無紀錄</div></div>
     </div>
     <div class="box" style="margin-top:10px"><b>刷卡額度（上限回饋可刷金額）</b><div id="led-quota"></div></div>
+    <div class="box" style="margin-top:10px"><b>現金（日圓）</b>
+      <label class="field" for="cash-init">出發時現金總額（¥，可修改）</label>
+      <input id="cash-init" type="number" inputmode="numeric" min="0" value="73000">
+      <div id="led-cash"></div>
+      <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
+    </div>
     <div id="led-list"></div>
     <button type="button" class="danger" id="led-clear">清空全部</button>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
@@ -1046,7 +1053,7 @@ header h1{padding-right:70px}
     get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
     set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
-  var K = { rate:"tokyo2026_rate", ledger:"tokyo2026_ledger", checks:"tokyo2026_checks", collapsed:"tokyo2026_ledger_collapsed" };
+  var K = { rate:"tokyo2026_rate", ledger:"tokyo2026_ledger", checks:"tokyo2026_checks", collapsed:"tokyo2026_ledger_collapsed", cash:"tokyo2026_cash_init" };
 
   /* ---------- Copy address ---------- */
   document.querySelectorAll(".copy-btn").forEach(function(btn){
@@ -1115,6 +1122,8 @@ header h1{padding-right:70px}
     if(id === "sinopac") return "永豐大戶卡";
     if(id === "taishin-pay") return "台新 Pay+（掃碼）";
     if(id === "taishin") return "台新 Richart 卡（實體）";
+    if(id === "cash") return "現金（日圓）";
+    if(id === "other") return "其他";
     return "現金／其他";
   }
   function renderQuota(){
@@ -1161,6 +1170,38 @@ header h1{padding-right:70px}
     });
   }
 
+  var cashInitEl = document.getElementById("cash-init");
+  var cashEl = document.getElementById("led-cash");
+  var cashInit = LS.get(K.cash, 73000);
+  if(!isFinite(cashInit) || cashInit < 0) cashInit = 73000;
+  cashInitEl.value = cashInit;
+  cashInitEl.addEventListener("input", function(){
+    var v = parseFloat(cashInitEl.value);
+    cashInit = isFinite(v) && v >= 0 ? v : 0;
+    LS.set(K.cash, cashInit);
+    renderCash();
+  });
+  function toJpy(e){ return e.cur === "JPY" ? e.amount : e.amount / rate(); }
+  function renderCash(){
+    var used = 0;
+    ledger.forEach(function(e){ if(e.card === "cash") used += toJpy(e); });
+    var left = cashInit - used;
+    cashEl.innerHTML = "";
+    var line = document.createElement("div"); line.className = "qline";
+    line.textContent = "現金總額 ¥" + fmt(cashInit) + "，已花現金 ¥" + fmt(used) + "，剩下現金 ¥" + fmt(left) + "（約 NT$ " + fmt(left * rate()) + "）";
+    cashEl.appendChild(line);
+    var bar = document.createElement("div"); bar.className = "qbar";
+    var fill = document.createElement("div"); fill.className = "qfill";
+    fill.style.width = (cashInit > 0 ? Math.min(100, used / cashInit * 100) : 0) + "%";
+    bar.appendChild(fill);
+    cashEl.appendChild(bar);
+    if(left < 0){
+      var warn = document.createElement("div"); warn.className = "qline";
+      warn.textContent = "現金已超出 ¥" + fmt(-left) + "，請確認總額或紀錄是否正確。";
+      cashEl.appendChild(warn);
+    }
+  }
+
   catEl.addEventListener("change", function(){
     catCustomWrap.style.display = catEl.value === "__custom" ? "block" : "none";
   });
@@ -1198,6 +1239,7 @@ header h1{padding-right:70px}
     byDayEl.innerHTML = lines(byDay);
     byCatEl.innerHTML = lines(byCat);
     renderQuota();
+    renderCash();
   }
   document.getElementById("led-add").addEventListener("click", function(){
     var amount = parseFloat(amtEl.value);
