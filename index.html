@@ -1308,6 +1308,7 @@ details.airportfold[open] .fold-closed{display:none}
     }
   }
   document.getElementById("led-sub-add").addEventListener("click", function(){ subsEl.appendChild(subRow("", "")); });
+  var curEl = document.getElementById("led-cur");
   curEl.addEventListener("change", refreshSubTotal);
   function setSubs(subs){
     subsEl.innerHTML = "";
