@@ -79,7 +79,8 @@ button.danger.armed{background:#c2547a;color:#fff}
 #tab-day4:checked ~ .tabbar label[for=tab-day4],
 #tab-check:checked ~ .tabbar label[for=tab-check],
 #tab-card:checked ~ .tabbar label[for=tab-card]{background:#e79ab4;border-color:#e79ab4;color:#fff}
-.qbar{height:8px;background:#f6e7ef;border-radius:99px;overflow:hidden;margin:3px 0 9px}
+.qbar{height:10px;background:#f6e7ef;border-radius:99px;overflow:hidden;margin:3px 0 9px}
+.cashbar{margin-top:12px}
 .qfill{height:100%;background:#e79ab4;border-radius:99px}
 .qline{font-size:13.5px;color:#4a5a70}
 .qrow{margin:0 0 11px}
@@ -416,7 +417,6 @@ details.airportfold[open] .fold-closed{display:none}
       <option value="taishin-pay">台新 Pay+（掃碼）· 淨 3.8%</option>
       <option value="taishin">台新 Richart 卡（實體刷卡）· 無上限</option>
       <option value="cash">現金（日圓）· 自動扣現金餘額</option>
-      <option value="other">其他</option>
     </select>
     <div class="row2">
       <div>
@@ -448,8 +448,8 @@ details.airportfold[open] .fold-closed{display:none}
       <div class="box"><b>依天數</b><div id="led-by-day">尚無紀錄</div></div>
       <div class="box"><b>依分類</b><div id="led-by-cat">尚無紀錄</div></div>
     </div>
-    <div class="box" style="margin-top:10px"><b>刷卡額度（還可以刷多少）</b><div id="led-quota"></div></div>
-    <div class="box" style="margin-top:10px"><b>現金（日圓）</b>
+    <div class="box" style="margin-top:10px"><b>💳 刷卡額度（還可以刷多少）</b><div id="led-quota"></div></div>
+    <div class="box" style="margin-top:10px"><b>💴 現金（日圓）</b>
       <label class="field" for="cash-init">出發時現金總額（¥，可修改）</label>
       <input id="cash-init" type="number" inputmode="numeric" min="0" value="153000">
       <div id="led-cash"></div>
@@ -1370,7 +1370,7 @@ details.airportfold[open] .fold-closed{display:none}
     var div = document.createElement("div"); div.className = "entry";
     var left = document.createElement("div");
     var b = document.createElement("b"); b.textContent = e.name;
-    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; if(afterBadge){ tb.style.marginRight = "0"; tb.style.marginLeft = "7px"; b.appendChild(tb); } else { b.insertBefore(tb, b.firstChild); } }
+    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; if(afterBadge !== false){ tb.style.marginRight = "0"; tb.style.marginLeft = "7px"; b.appendChild(tb); } else { b.insertBefore(tb, b.firstChild); } }
     var sub = document.createElement("div"); sub.className = "small";
     sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
     left.appendChild(b); left.appendChild(sub);
@@ -1474,7 +1474,7 @@ details.airportfold[open] .fold-closed{display:none}
       { key:"taishin", name:"台新 Richart 卡（實體）", used: spent["taishin"] || 0, cap:0, match:function(e){ return e.card === "taishin"; } },
       { key:"fubon-basic", name:"富邦 J 卡（基本）", used: basicTotal, cap:0, match:function(e){ return isFubon(e) && toTwd(e) < 1000; } },
       { key:"cash", name:"現金（日圓）", used: spent["cash"] || 0, cap:0, match:function(e){ return e.card === "cash"; } },
-      { key:"other", name:"其他", used: spent["other"] || 0, cap:0, match:function(e){ return e.card === "other" || !e.card; } }
+      { key:"other", name:"其他", used: spent["other"] || 0, cap:0, hide:true, match:function(e){ return e.card === "other" || !e.card; } }
     ];
     quotaEl.innerHTML = "";
     display.forEach(function(c){
@@ -1534,7 +1534,7 @@ details.airportfold[open] .fold-closed{display:none}
     grid.appendChild(cashCell("已花", "¥" + fmt(used), "pink", "", false));
     grid.appendChild(cashCell("剩下", "¥" + fmt(left), "", "約 NT$ " + fmt(left * rate()), true));
     cashEl.appendChild(grid);
-    var bar = document.createElement("div"); bar.className = "qbar";
+    var bar = document.createElement("div"); bar.className = "qbar cashbar";
     var fill = document.createElement("div"); fill.className = "qfill";
     fill.style.width = (cashInit > 0 ? Math.min(100, used / cashInit * 100) : 0) + "%";
     bar.appendChild(fill);
