@@ -1255,13 +1255,13 @@ details.airportfold[open] .fold-closed{display:none}
   });
   document.getElementById("led-seed-day1").addEventListener("click", function(){
     var seed = [
-      {seedId:"d1-lodging", day:"d1", cat:"住宿", name:"住宿尾款", note:"", subs:[], taxFree:false, img:"", card:"cash", amount:30562, cur:"jpy"},
-      {seedId:"d1-kutsushitaya", day:"d1", cat:"購物", name:"靴下屋襪子", note:"LUMINE EST", subs:[{n:"襪子",a:1430},{n:"襪子",a:1650},{n:"襪子",a:1650}], taxFree:false, img:"", card:"jiho-general", amount:4730, cur:"jpy"},
-      {seedId:"d1-sundrug", day:"d1", cat:"購物", name:"Sundrug 藥妝", note:"", subs:[{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"UHA 鐵＆葉酸軟糖",a:356},{n:"UHA 鐵軟糖",a:777}], taxFree:true, img:"", card:"jiho-general", amount:9881, cur:"jpy"},
-      {seedId:"d1-tutuanna", day:"d1", cat:"購物", name:"tutuanna", note:"QR Code 待註冊", subs:[{n:"光腿神器",a:1639},{n:"光腿神器",a:1639},{n:"光腿神器",a:1089},{n:"光腿神器",a:1309},{n:"光腿神器（花紋）",a:979}], taxFree:true, img:"", card:"jiho-general", amount:6655, cur:"jpy"},
-      {seedId:"d1-isetan", day:"d1", cat:"食物", name:"伊勢丹費南雪", note:"noix de beurre，食物未退稅", subs:[{n:"費南雪 10 入禮盒",a:3400},{n:"費南雪 5 入禮盒",a:1750},{n:"現烤費南雪 ×2",a:560},{n:"瑪德蓮",a:250}], taxFree:false, img:"", card:"jiho-general", amount:6436, cur:"jpy"},
-      {seedId:"d1-ibuki", day:"d1", cat:"食物", name:"伊吹壽喜燒", note:"", subs:[{n:"壽喜燒 ×2",a:9800},{n:"白飯（小）",a:200},{n:"烏龍麵",a:400}], taxFree:false, img:"", card:"cash", amount:10400, cur:"jpy"},
-      {seedId:"d1-ibuki-fee", day:"d1", cat:"食物", name:"伊吹刷卡手續費", note:"吉鶴卡", subs:[], taxFree:false, img:"", card:"jiho-general", amount:2400, cur:"jpy"}
+      {seedId:"d1-lodging", day:"Day 1", cat:"住宿", name:"住宿尾款", note:"", subs:[], taxFree:false, img:"", card:"cash", amount:30562, cur:"jpy"},
+      {seedId:"d1-kutsushitaya", day:"Day 1", cat:"購物", name:"靴下屋襪子", note:"LUMINE EST", subs:[{n:"襪子",a:1430},{n:"襪子",a:1650},{n:"襪子",a:1650}], taxFree:false, img:"", card:"jiho-general", amount:4730, cur:"jpy"},
+      {seedId:"d1-sundrug", day:"Day 1", cat:"購物", name:"Sundrug 藥妝", note:"", subs:[{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"UHA 鐵＆葉酸軟糖",a:356},{n:"UHA 鐵軟糖",a:777}], taxFree:true, img:"", card:"jiho-general", amount:9881, cur:"jpy"},
+      {seedId:"d1-tutuanna", day:"Day 1", cat:"購物", name:"tutuanna", note:"QR Code 待註冊", subs:[{n:"光腿神器",a:1639},{n:"光腿神器",a:1639},{n:"光腿神器",a:1089},{n:"光腿神器",a:1309},{n:"光腿神器（花紋）",a:979}], taxFree:true, img:"", card:"jiho-general", amount:6655, cur:"jpy"},
+      {seedId:"d1-isetan", day:"Day 1", cat:"食物", name:"伊勢丹費南雪", note:"noix de beurre，食物未退稅", subs:[{n:"費南雪 10 入禮盒",a:3400},{n:"費南雪 5 入禮盒",a:1750},{n:"現烤費南雪 ×2",a:560},{n:"瑪德蓮",a:250}], taxFree:false, img:"", card:"jiho-general", amount:6436, cur:"jpy"},
+      {seedId:"d1-ibuki", day:"Day 1", cat:"食物", name:"伊吹壽喜燒", note:"", subs:[{n:"壽喜燒 ×2",a:9800},{n:"白飯（小）",a:200},{n:"烏龍麵",a:400}], taxFree:false, img:"", card:"cash", amount:10400, cur:"jpy"},
+      {seedId:"d1-ibuki-fee", day:"Day 1", cat:"食物", name:"伊吹刷卡手續費", note:"吉鶴卡", subs:[], taxFree:false, img:"", card:"jiho-general", amount:2400, cur:"jpy"}
     ];
     var added = 0;
     seed.forEach(function(e){
@@ -1314,8 +1314,9 @@ details.airportfold[open] .fold-closed{display:none}
     (subs || []).forEach(function(x){ subsEl.appendChild(subRow(x.name, x.amount)); });
     refreshSubTotal();
   }
-  /* 天數自動跳今天（2026-12-18 起 Day 1） */
-  (function(){
+  /* 天數自動跳今天（2026-12-18 起 Day 1）；編輯中不跳 */
+  function autoDay(){
+    if(editingIndex >= 0) return;
     var now = new Date();
     var y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate();
     var v = "出發前";
@@ -1323,6 +1324,16 @@ details.airportfold[open] .fold-closed{display:none}
       if(d === 18) v = "Day 1"; else if(d === 19) v = "Day 2"; else if(d === 20) v = "Day 3"; else if(d >= 21) v = "Day 4";
     } else if(y > 2026 || (y === 2026 && mo > 12)) { v = "Day 4"; }
     dayEl.value = v;
+  }
+  autoDay();
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) autoDay(); });
+  window.addEventListener("focus", autoDay);
+  /* 舊版帶入的天數代號修正 */
+  (function(){
+    var map = { d1:"Day 1", d2:"Day 2", d3:"Day 3", d4:"Day 4" };
+    var changed = false;
+    ledger.forEach(function(e){ if(map[e.day]){ e.day = map[e.day]; changed = true; } });
+    if(changed) saveLedger();
   })();
   function startEdit(i){
     var e = ledger[i]; if(!e) return;
