@@ -206,7 +206,7 @@ details.airportfold[open] .fold-closed{display:none}
 .subline b{font-family:Inter,sans-serif;color:#c2547a;white-space:nowrap}
 
 
-.taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:middle;letter-spacing:.4px}
 .receipt-thumb{display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #f3dce5;margin-top:7px;cursor:pointer}
 .taxcheck{display:flex;align-items:center;gap:10px;background:#ffe5e8;border:1.5px solid #e63946;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#c1121f;cursor:pointer}
 .taxcheck input{width:22px;height:22px;flex:0 0 auto;accent-color:#e79ab4}
@@ -435,9 +435,9 @@ details.airportfold[open] .fold-closed{display:none}
     <label class="field" for="led-img">收據照片（退稅時對照用，可拍照或選相簿）</label>
     <input id="led-img" type="file" accept="image/*">
     <div id="led-img-preview"></div>
-    <label class="field">消費明細（一項一項打，總金額會自動加總；不打明細就用上面的金額）</label>
+    <label class="field">消費明細（可不打，打了會自動加總）</label>
     <div id="led-subs"></div>
-    <button type="button" class="ghost" id="led-sub-add">＋ 新增品項</button>
+    <button type="button" class="ghost" id="led-sub-add" style="width:auto;padding:7px 16px;font-size:14px;margin-top:4px">＋ 新增品項</button>
     <div class="result" id="led-sub-total" style="display:none"></div>
     <div class="editing-tip" id="led-editing-tip">正在編輯這一筆，改好按「儲存修改」；不想改了按「取消編輯」。</div>
     <button type="button" id="led-add">新增</button>
@@ -1265,7 +1265,7 @@ details.airportfold[open] .fold-closed{display:none}
     ];
     var added = 0;
     seed.forEach(function(e){
-      var exists = ledger.some(function(x){ return x.seedId === e.seedId; });
+      var exists = ledger.some(function(x){ return x.seedId === e.seedId || (x.name === e.name && x.amount === e.amount && x.day === e.day); });
       if(!exists){ e.ts = Date.now(); ledger.push(e); added++; }
     });
     saveLedger(); renderLedger();
@@ -1329,6 +1329,16 @@ details.airportfold[open] .fold-closed{display:none}
   autoDay();
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) autoDay(); });
   window.addEventListener("focus", autoDay);
+  /* 清掉重複帶入的紀錄（保留自己打的那筆） */
+  (function(){
+    var seen = {}, out = [], changed = false;
+    ledger.forEach(function(e){
+      var key = e.name + "|" + e.amount + "|" + e.day;
+      if(seen[key] && e.seedId){ changed = true; return; }
+      seen[key] = true; out.push(e);
+    });
+    if(changed){ ledger = out; saveLedger(); }
+  })();
   /* 舊版帶入的天數代號修正 */
   (function(){
     var map = { d1:"Day 1", d2:"Day 2", d3:"Day 3", d4:"Day 4" };
@@ -1383,7 +1393,7 @@ details.airportfold[open] .fold-closed{display:none}
     var div = document.createElement("div"); div.className = "entry";
     var left = document.createElement("div");
     var b = document.createElement("b"); b.textContent = e.name;
-    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "🧾 TAX FREE 退稅"; b.appendChild(tb); }
+    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; b.insertBefore(tb, b.firstChild); }
     var sub = document.createElement("div"); sub.className = "small";
     sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
     left.appendChild(b); left.appendChild(sub);
@@ -1659,7 +1669,11 @@ details.airportfold[open] .fold-closed{display:none}
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(hadController && !window.__swReloaded){ window.__swReloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js').then(function(reg){ reg.update(); }).catch(function(){});
   });
 }
 </script>
