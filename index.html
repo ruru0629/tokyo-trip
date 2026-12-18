@@ -208,7 +208,7 @@ details.airportfold[open] .fold-closed{display:none}
 
 .taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:middle;letter-spacing:.4px}
 .receipt-thumb{display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #f3dce5;margin-top:7px;cursor:pointer}
-.taxcheck{display:flex;align-items:center;gap:10px;background:#e9f4fc;border:1.5px solid #9ec9e8;border-radius:6px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#3d7ca8;cursor:pointer}
+.taxcheck{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(249,168,212,.6),rgba(147,197,253,.6));border:1.5px solid rgba(240,106,155,.55);border-radius:6px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#e75480;cursor:pointer}
 .taxcheck input{width:22px;height:22px;flex:0 0 auto;accent-color:#e79ab4}
 .imgzoom{display:none;position:fixed;inset:0;z-index:120;background:rgba(61,58,69,.94);align-items:center;justify-content:center;padding:16px}
 .imgzoom.show{display:flex}
@@ -1365,12 +1365,12 @@ details.airportfold[open] .fold-closed{display:none}
     }
   });
   cancelBtn.addEventListener("click", endEdit);
-  function entryNode(e, i){
+  function entryNode(e, i, afterBadge){
     var tw = toTwd(e);
     var div = document.createElement("div"); div.className = "entry";
     var left = document.createElement("div");
     var b = document.createElement("b"); b.textContent = e.name;
-    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; b.insertBefore(tb, b.firstChild); }
+    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; if(afterBadge){ tb.style.marginRight = "0"; tb.style.marginLeft = "7px"; b.appendChild(tb); } else { b.insertBefore(tb, b.firstChild); } }
     var sub = document.createElement("div"); sub.className = "small";
     sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
     left.appendChild(b); left.appendChild(sub);
@@ -1398,12 +1398,12 @@ details.airportfold[open] .fold-closed{display:none}
       var totL = document.createElement("span"); totL.textContent = "合計";
       var totR = document.createElement("b"); totR.textContent = (e.cur === "JPY" ? "¥" : "NT$ ") + fmt(e.amount);
       tot.appendChild(totL); tot.appendChild(totR); sl.appendChild(tot);
-      tgl.textContent = (openSubs[key] ? "收起明細" : "展開明細") + "（" + e.subs.length + " 項）";
+      tgl.textContent = (openSubs[key] ? "− 收起明細" : "+ 展開明細") + "（" + e.subs.length + " 項）";
       if(openSubs[key]) sl.classList.add("open");
       tgl.addEventListener("click", function(){
         openSubs[key] = !openSubs[key];
         sl.classList.toggle("open", !!openSubs[key]);
-        tgl.textContent = (openSubs[key] ? "收起明細" : "展開明細") + "（" + e.subs.length + " 項）";
+        tgl.textContent = (openSubs[key] ? "− 收起明細" : "+ 展開明細") + "（" + e.subs.length + " 項）";
       });
       var wrap = document.createElement("div");
       wrap.appendChild(div); wrap.appendChild(tgl); wrap.appendChild(sl);
@@ -1416,14 +1416,14 @@ details.airportfold[open] .fold-closed{display:none}
     var btn = document.createElement("button"); btn.type = "button"; btn.className = "qtoggle";
     var det = document.createElement("div"); det.className = "qdetail";
     var count = 0;
-    ledger.forEach(function(e, i){ if(matchFn(e)){ det.appendChild(entryNode(e, i)); count++; } });
+    ledger.forEach(function(e, i){ if(matchFn(e)){ det.appendChild(entryNode(e, i, true)); count++; } });
     if(!count){ var em = document.createElement("div"); em.className = "small"; em.textContent = "這張卡還沒有紀錄"; det.appendChild(em); }
-    btn.textContent = (openQuota[key] ? "收起細項" : "展開細項") + "（" + count + " 筆）";
+    btn.textContent = (openQuota[key] ? "− 收起細項" : "+ 展開細項") + "（" + count + " 筆）";
     if(openQuota[key]) det.classList.add("open");
     btn.addEventListener("click", function(){
       openQuota[key] = !openQuota[key];
       det.classList.toggle("open", !!openQuota[key]);
-      btn.textContent = (openQuota[key] ? "收起細項" : "展開細項") + "（" + count + " 筆）";
+      btn.textContent = (openQuota[key] ? "− 收起細項" : "+ 展開細項") + "（" + count + " 筆）";
     });
     wrap.appendChild(btn); wrap.appendChild(det);
     return wrap;
