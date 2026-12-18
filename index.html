@@ -1477,7 +1477,7 @@ details.airportfold[open] .fold-closed{display:none}
       { key:"other", name:"其他", used: spent["other"] || 0, cap:0, hide:true, match:function(e){ return e.card === "other" || !e.card; } }
     ];
     quotaEl.innerHTML = "";
-    display.forEach(function(c){
+    display.forEach(function(c){ if(c.hide) return;
       var row = document.createElement("div"); row.className = "qrow";
       var head = document.createElement("div"); head.className = "qhead";
       var nm = document.createElement("span"); nm.className = "qname"; nm.textContent = c.name;
