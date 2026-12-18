@@ -82,6 +82,19 @@ button.danger.armed{background:#c2547a;color:#fff}
 .qbar{height:8px;background:#f6e7ef;border-radius:99px;overflow:hidden;margin:3px 0 9px}
 .qfill{height:100%;background:#e79ab4;border-radius:99px}
 .qline{font-size:13.5px;color:#4a5a70}
+.qrow{margin:0 0 11px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.qname{font-weight:700;font-size:14px;color:#3d3350}
+.qleft{font-size:17px;font-weight:800;color:#c94f78;white-space:nowrap}
+.qsub{font-size:11px;color:#9a8fa8;margin:2px 0 4px}
+.qunlim{border-top:1px dashed #f0b9cd;padding-top:7px;margin-top:2px;font-size:12px;color:#7d7391;line-height:1.9}
+.cashgrid{display:flex;gap:8px;margin-top:8px}
+.cashcell{flex:1;background:#fff;border:1px solid #f6d7e2;border-radius:10px;padding:8px 4px;text-align:center}
+.cashhl{background:#fdeef4;border-color:#f0b9cd}
+.cashlab{font-size:11px;color:#9a8fa8}
+.cashnum{font-size:16px;font-weight:800;color:#3d3350}
+.cashnum.pink{color:#c94f78}
+.cashsub{font-size:10px;color:#9a8fa8}
 /* Timeline */
 .tl{position:relative;margin:6px 0 0 6px;padding-left:20px;border-left:2px solid #f3dce5}
 .tl-item{position:relative;padding:0 0 18px}
@@ -381,7 +394,7 @@ header h1{padding-right:70px}
       <div class="box"><b>依天數</b><div id="led-by-day">尚無紀錄</div></div>
       <div class="box"><b>依分類</b><div id="led-by-cat">尚無紀錄</div></div>
     </div>
-    <div class="box" style="margin-top:10px"><b>刷卡額度（上限回饋可刷金額）</b><div id="led-quota"></div></div>
+    <div class="box" style="margin-top:10px"><b>刷卡額度（還可以刷多少）</b><div id="led-quota"></div></div>
     <div class="box" style="margin-top:10px"><b>現金（日圓）</b>
       <label class="field" for="cash-init">出發時現金總額（¥，可修改）</label>
       <input id="cash-init" type="number" inputmode="numeric" min="0" value="73000">
@@ -901,7 +914,7 @@ header h1{padding-right:70px}
         <label class="check"><input type="checkbox" data-check="buy-uq"><span class="circle"></span><span class="txt">UQ 發熱衣</span></label>
         <label class="check"><input type="checkbox" data-check="buy-fuji"><span class="circle"></span><span class="txt">富士相機鏡頭（XF 23mm，Day 1 北村寫真機店）</span></label>
         <label class="check"><input type="checkbox" data-check="buy-lelabo"><span class="circle"></span><span class="txt">Le Labo 香水（Fa-So-La 事前預約網站沒有賣 Le Labo、不能預約留貨；成田 T2 實體免稅店有這個品牌，50ml 據說約 ¥25,700 但庫存不保證，可 12/20 的 9:00–17:00 打 +81 476-33-1917 問庫存／伊勢丹 95 折 app＋退稅約 ¥28,300 是確定買得到的備案／定價 ¥32,230；Day 1 先在 NEWoMan 聞 26、29 與 GAIAC 10，喜歡再決定在哪買。GAIAC 10 護手霜 ¥7,370 只在直營店賣，伊勢丹沒有，要在 NEWoMan 買）</span></label>
-        <label class="check"><input type="checkbox" data-check="buy-chanel"><span class="circle"></span><span class="txt">香奈兒雙頭唇釉（Day 4 機場免稅）</span></label>
+        <label class="check"><input type="checkbox" data-check="buy-chanel"><span class="circle"></span><span class="txt">香奈兒雙頭唇釉（Fa-So-La 預約免稅價 ¥5,700，香奈兒不適用預約 95 折；12/18 查：可預約色號只剩 47 伯爵紅茶、48 SOFT ROSE、182 冰滴咖啡、186 杏桃裸粉，其餘 12 色售罄；Day 1 在伊勢丹試色，喜歡的色號若不在可預約名單，就直接在伊勢丹買）</span></label>
         <label class="check"><input type="checkbox" data-check="buy-asics"><span class="circle"></span><span class="txt">弟弟的 ASICS 跑鞋</span></label>
         <label class="check"><input type="checkbox" data-check="buy-financier"><span class="circle"></span><span class="txt">noix de beurre 費南雪（伊勢丹 B1）</span></label>
         <label class="check"><input type="checkbox" data-check="buy-salonia"><span class="circle"></span><span class="txt">SALONIA 迷你離子夾（Bic Camera 標價 ¥2,980–3,200，用遊客券 7% 折扣後約 ¥2,771–2,976／唐吉訶德標價約 ¥3,200–3,828；最低 ¥2,771 是 Bic Camera 標價 ¥2,980 用券後的價格，看到標價 ¥2,980 就可以買；Bic Camera 折扣後滿 ¥5,000 才可用券，兩家比價再買）</span></label>
@@ -1187,22 +1200,35 @@ header h1{padding-right:70px}
       { name:"富邦 J 卡（基本）", used: basicTotal, cap:0 }
     ];
     quotaEl.innerHTML = "";
+    var unlimLines = [];
     display.forEach(function(c){
-      var line = document.createElement("div"); line.className = "qline";
       if(c.cap > 0){
         var left = Math.max(0, c.cap - c.used);
-        line.textContent = c.name + "：已刷 NT$ " + fmt(c.used) + "／上限 NT$ " + fmt(c.cap) + "，剩下還可以刷 NT$ " + fmt(left);
-        quotaEl.appendChild(line);
+        var row = document.createElement("div"); row.className = "qrow";
+        var head = document.createElement("div"); head.className = "qhead";
+        var nm = document.createElement("span"); nm.className = "qname"; nm.textContent = c.name;
+        var lf = document.createElement("span"); lf.className = "qleft"; lf.textContent = "NT$ " + fmt(left);
+        head.appendChild(nm); head.appendChild(lf);
+        var sub = document.createElement("div"); sub.className = "qsub";
+        sub.textContent = "已刷 NT$ " + fmt(c.used) + "／上限 NT$ " + fmt(c.cap);
         var bar = document.createElement("div"); bar.className = "qbar";
         var fill = document.createElement("div"); fill.className = "qfill";
         fill.style.width = Math.min(100, c.used / c.cap * 100) + "%";
         bar.appendChild(fill);
-        quotaEl.appendChild(bar);
+        row.appendChild(head); row.appendChild(sub); row.appendChild(bar);
+        quotaEl.appendChild(row);
       } else {
-        line.textContent = c.name + "：已刷 NT$ " + fmt(c.used) + "（無上限）";
-        quotaEl.appendChild(line);
+        unlimLines.push(c.name + "：已刷 NT$ " + fmt(c.used) + "（無上限）");
       }
     });
+    if(unlimLines.length){
+      var un = document.createElement("div"); un.className = "qunlim";
+      unlimLines.forEach(function(t, i){
+        un.appendChild(document.createTextNode(t));
+        if(i < unlimLines.length - 1) un.appendChild(document.createElement("br"));
+      });
+      quotaEl.appendChild(un);
+    }
   }
 
   var cashInitEl = document.getElementById("cash-init");
@@ -1222,9 +1248,19 @@ header h1{padding-right:70px}
     ledger.forEach(function(e){ if(e.card === "cash") used += toJpy(e); });
     var left = cashInit - used;
     cashEl.innerHTML = "";
-    var line = document.createElement("div"); line.className = "qline";
-    line.textContent = "現金總額 ¥" + fmt(cashInit) + "，已花現金 ¥" + fmt(used) + "，剩下現金 ¥" + fmt(left) + "（約 NT$ " + fmt(left * rate()) + "）";
-    cashEl.appendChild(line);
+    var grid = document.createElement("div"); grid.className = "cashgrid";
+    function cashCell(lab, num, numCls, sub, hl){
+      var cell = document.createElement("div"); cell.className = "cashcell" + (hl ? " cashhl" : "");
+      var l = document.createElement("div"); l.className = "cashlab"; l.textContent = lab;
+      var n = document.createElement("div"); n.className = "cashnum" + (numCls ? " " + numCls : ""); n.textContent = num;
+      cell.appendChild(l); cell.appendChild(n);
+      if(sub){ var s = document.createElement("div"); s.className = "cashsub"; s.textContent = sub; cell.appendChild(s); }
+      return cell;
+    }
+    grid.appendChild(cashCell("現金總額", "¥" + fmt(cashInit), "", "", false));
+    grid.appendChild(cashCell("已花", "¥" + fmt(used), "pink", "", false));
+    grid.appendChild(cashCell("剩下", "¥" + fmt(left), "", "約 NT$ " + fmt(left * rate()), true));
+    cashEl.appendChild(grid);
     var bar = document.createElement("div"); bar.className = "qbar";
     var fill = document.createElement("div"); fill.className = "qfill";
     fill.style.width = (cashInit > 0 ? Math.min(100, used / cashInit * 100) : 0) + "%";
