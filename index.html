@@ -455,7 +455,6 @@ details.airportfold[open] .fold-closed{display:none}
       <div id="led-cash"></div>
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
-    <button type="button" class="ghost" id="led-seed-day1" style="margin-top:10px">帶入 Day 1 已整理 7 筆（湯圓幫你整理好的）</button>
     <div class="box" style="margin-top:10px"><b>🧾 退稅收據清單（12/21 機場用）</b><div id="led-taxfree-list">尚無退稅收據</div></div>
     <div id="led-list"></div>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
@@ -1186,7 +1185,7 @@ details.airportfold[open] .fold-closed{display:none}
   var savedRate = LS.get(K.rate, null);
   if(savedRate && savedRate > 0) rateEl.value = savedRate;
   function rate(){ var r = parseFloat(rateEl.value); return (isFinite(r) && r > 0) ? r : 0.2046; }
-  function fmt(n){ return n.toLocaleString("zh-TW", {maximumFractionDigits: 0}); }
+  function fmt(n){ n = Number(n); if(!isFinite(n)) n = 0; return n.toLocaleString("zh-TW", {maximumFractionDigits: 0}); }
   function showFx(){
     var r = rate();
     var j = parseFloat(jpyEl.value), t = parseFloat(twdEl.value);
@@ -1253,24 +1252,6 @@ details.airportfold[open] .fold-closed{display:none}
     };
     rd.readAsDataURL(f);
   });
-  document.getElementById("led-seed-day1").addEventListener("click", function(){
-    var seed = [
-      {seedId:"d1-lodging", day:"Day 1", cat:"住宿", name:"住宿尾款", note:"", subs:[], taxFree:false, img:"", card:"cash", amount:30562, cur:"jpy"},
-      {seedId:"d1-kutsushitaya", day:"Day 1", cat:"購物", name:"靴下屋襪子", note:"LUMINE EST", subs:[{n:"襪子",a:1430},{n:"襪子",a:1650},{n:"襪子",a:1650}], taxFree:false, img:"", card:"jiho-general", amount:4730, cur:"jpy"},
-      {seedId:"d1-sundrug", day:"Day 1", cat:"購物", name:"Sundrug 藥妝", note:"", subs:[{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"UHA 鐵＆葉酸軟糖",a:356},{n:"UHA 鐵軟糖",a:777}], taxFree:true, img:"", card:"jiho-general", amount:9881, cur:"jpy"},
-      {seedId:"d1-tutuanna", day:"Day 1", cat:"購物", name:"tutuanna", note:"QR Code 待註冊", subs:[{n:"光腿神器",a:1639},{n:"光腿神器",a:1639},{n:"光腿神器",a:1089},{n:"光腿神器",a:1309},{n:"光腿神器（花紋）",a:979}], taxFree:true, img:"", card:"jiho-general", amount:6655, cur:"jpy"},
-      {seedId:"d1-isetan", day:"Day 1", cat:"食物", name:"伊勢丹費南雪", note:"noix de beurre，食物未退稅", subs:[{n:"費南雪 10 入禮盒",a:3400},{n:"費南雪 5 入禮盒",a:1750},{n:"現烤費南雪 ×2",a:560},{n:"瑪德蓮",a:250}], taxFree:false, img:"", card:"jiho-general", amount:6436, cur:"jpy"},
-      {seedId:"d1-ibuki", day:"Day 1", cat:"食物", name:"伊吹壽喜燒", note:"", subs:[{n:"壽喜燒 ×2",a:9800},{n:"白飯（小）",a:200},{n:"烏龍麵",a:400}], taxFree:false, img:"", card:"cash", amount:10400, cur:"jpy"},
-      {seedId:"d1-ibuki-fee", day:"Day 1", cat:"食物", name:"伊吹刷卡手續費", note:"吉鶴卡", subs:[], taxFree:false, img:"", card:"jiho-general", amount:2400, cur:"jpy"}
-    ];
-    var added = 0;
-    seed.forEach(function(e){
-      var exists = ledger.some(function(x){ return x.seedId === e.seedId || (x.name === e.name && x.amount === e.amount && x.day === e.day); });
-      if(!exists){ e.ts = Date.now(); ledger.push(e); added++; }
-    });
-    saveLedger(); renderLedger();
-    this.textContent = added ? ("已帶入 " + added + " 筆，照片點編輯補上就好") : "這 7 筆已經帶入過了，不會重複";
-  });
   var zoomEl = document.getElementById("imgzoom");
   var zoomImg = document.getElementById("imgzoom-img");
   function openZoom(src){ zoomImg.src = src; zoomEl.classList.add("show"); }
@@ -1329,15 +1310,11 @@ details.airportfold[open] .fold-closed{display:none}
   autoDay();
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) autoDay(); });
   window.addEventListener("focus", autoDay);
-  /* 清掉重複帶入的紀錄（保留自己打的那筆） */
+  /* 移除先前帶入的 7 筆（Ruru 改自己輸入） */
   (function(){
-    var seen = {}, out = [], changed = false;
-    ledger.forEach(function(e){
-      var key = e.name + "|" + e.amount + "|" + e.day;
-      if(seen[key] && e.seedId){ changed = true; return; }
-      seen[key] = true; out.push(e);
-    });
-    if(changed){ ledger = out; saveLedger(); }
+    var before = ledger.length;
+    ledger = ledger.filter(function(e){ return !e.seedId; });
+    if(ledger.length !== before) saveLedger();
   })();
   /* 舊版帶入的天數代號修正 */
   (function(){
@@ -1413,8 +1390,8 @@ details.airportfold[open] .fold-closed{display:none}
       var sl = document.createElement("div"); sl.className = "sublist";
       e.subs.forEach(function(x){
         var ln = document.createElement("div"); ln.className = "subline";
-        var lnL = document.createElement("span"); lnL.textContent = x.name;
-        var lnR = document.createElement("b"); lnR.textContent = (e.cur === "JPY" ? "¥" : "NT$ ") + fmt(x.amount);
+        var lnL = document.createElement("span"); lnL.textContent = x.name || x.n || "";
+        var lnR = document.createElement("b"); lnR.textContent = (e.cur === "JPY" ? "¥" : "NT$ ") + fmt(x.amount != null ? x.amount : x.a);
         ln.appendChild(lnL); ln.appendChild(lnR); sl.appendChild(ln);
       });
       var tot = document.createElement("div"); tot.className = "subline";
