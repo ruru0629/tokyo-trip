@@ -397,7 +397,7 @@ header h1{padding-right:70px}
     <div class="box" style="margin-top:10px"><b>刷卡額度（還可以刷多少）</b><div id="led-quota"></div></div>
     <div class="box" style="margin-top:10px"><b>現金（日圓）</b>
       <label class="field" for="cash-init">出發時現金總額（¥，可修改）</label>
-      <input id="cash-init" type="number" inputmode="numeric" min="0" value="73000">
+      <input id="cash-init" type="number" inputmode="numeric" min="0" value="153000">
       <div id="led-cash"></div>
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
@@ -1101,7 +1101,7 @@ header h1{padding-right:70px}
     get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
     set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
-  var K = { rate:"tokyo2026_rate", ledger:"tokyo2026_ledger", checks:"tokyo2026_checks", collapsed:"tokyo2026_ledger_collapsed", cash:"tokyo2026_cash_init" };
+  var K = { rate:"tokyo2026_rate", ledger:"tokyo2026_ledger", checks:"tokyo2026_checks", collapsed:"tokyo2026_ledger_collapsed", cash:"tokyo2026_cash_init2" };
 
   /* ---------- Copy address ---------- */
   document.querySelectorAll(".copy-btn").forEach(function(btn){
@@ -1233,8 +1233,8 @@ header h1{padding-right:70px}
 
   var cashInitEl = document.getElementById("cash-init");
   var cashEl = document.getElementById("led-cash");
-  var cashInit = LS.get(K.cash, 73000);
-  if(!isFinite(cashInit) || cashInit < 0) cashInit = 73000;
+  var cashInit = LS.get(K.cash, 153000);
+  if(!isFinite(cashInit) || cashInit < 0) cashInit = 153000;
   cashInitEl.value = cashInit;
   cashInitEl.addEventListener("input", function(){
     var v = parseFloat(cashInitEl.value);
