@@ -205,6 +205,16 @@ details.airportfold[open] .fold-closed{display:none}
 .subline{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;line-height:1.7;color:#5a5468}
 .subline b{font-family:Inter,sans-serif;color:#c2547a;white-space:nowrap}
 
+
+.taxbadge{display:inline-block;background:#fff2d9;color:#9a6b12;border:1px solid #f0d48a;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.receipt-thumb{display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #f3dce5;margin-top:7px;cursor:pointer}
+.taxcheck{display:flex;align-items:center;gap:10px;background:#fff8e8;border:1.5px solid #f0d48a;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#9a6b12;cursor:pointer}
+.taxcheck input{width:22px;height:22px;flex:0 0 auto;accent-color:#e79ab4}
+.imgzoom{display:none;position:fixed;inset:0;z-index:120;background:rgba(61,58,69,.94);align-items:center;justify-content:center;padding:16px}
+.imgzoom.show{display:flex}
+.imgzoom img{max-width:100%;max-height:82vh;border-radius:14px;background:#fff}
+.imgzoom .zclose{position:absolute;top:14px;right:16px;color:#fff;font-weight:800;font-size:16px;background:none;border:none;width:auto;margin:0;padding:8px}
+
 /* Afternoon supplement notes (2026-12-17) */
 .supp{background:#fff;border:1.5px dashed #e79ab4;border-radius:16px;padding:13px 15px;margin:12px 0}
 .supp h4{margin:0 0 7px;font-size:14.5px;color:#c2547a}
@@ -421,6 +431,10 @@ details.airportfold[open] .fold-closed{display:none}
         </select>
       </div>
     </div>
+    <label class="taxcheck"><input type="checkbox" id="led-taxfree">這張收據要退稅（12/21 機場領現金）</label>
+    <label class="field" for="led-img">收據照片（退稅時對照用，可拍照或選相簿）</label>
+    <input id="led-img" type="file" accept="image/*">
+    <div id="led-img-preview"></div>
     <label class="field">消費明細（一項一項打，總金額會自動加總；不打明細就用上面的金額）</label>
     <div id="led-subs"></div>
     <button type="button" class="ghost" id="led-sub-add">＋ 新增品項</button>
@@ -441,6 +455,7 @@ details.airportfold[open] .fold-closed{display:none}
       <div id="led-cash"></div>
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
+    <div class="box" style="margin-top:10px"><b>🧾 退稅收據清單（12/21 機場用）</b><div id="led-taxfree-list">尚無退稅收據</div></div>
     <div id="led-list"></div>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
   </div>
@@ -1133,6 +1148,8 @@ details.airportfold[open] .fold-closed{display:none}
 
 </div>
 
+<div class="imgzoom" id="imgzoom"><button type="button" class="zclose" id="imgzoom-close">關閉 ✕</button><img id="imgzoom-img" alt="收據照片"></div>
+
 <script>
 (function(){
   "use strict";
@@ -1203,6 +1220,43 @@ details.airportfold[open] .fold-closed{display:none}
   var subsEl = document.getElementById("led-subs");
   var subTotalEl = document.getElementById("led-sub-total");
   var deleteBtn = document.getElementById("led-delete");
+  var taxfreeEl = document.getElementById("led-taxfree");
+  var imgEl = document.getElementById("led-img");
+  var imgPreviewEl = document.getElementById("led-img-preview");
+  var taxfreeListEl = document.getElementById("led-taxfree-list");
+  var pendingImg = "";
+  function showImgPreview(){
+    imgPreviewEl.innerHTML = "";
+    if(!pendingImg) return;
+    var im = document.createElement("img"); im.className = "receipt-thumb"; im.src = pendingImg; im.alt = "收據照片預覽";
+    im.addEventListener("click", function(){ openZoom(pendingImg); });
+    imgPreviewEl.appendChild(im);
+    var rm = document.createElement("button"); rm.type = "button"; rm.className = "ghost"; rm.textContent = "移除照片"; rm.style.width = "auto";
+    rm.addEventListener("click", function(){ pendingImg = ""; imgEl.value = ""; showImgPreview(); });
+    imgPreviewEl.appendChild(rm);
+  }
+  imgEl.addEventListener("change", function(){
+    var f = imgEl.files && imgEl.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var max = 1000, w = im.width, h = im.height;
+        if(w > max || h > max){ var sc = max / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc); }
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(im, 0, 0, w, h);
+        pendingImg = cv.toDataURL("image/jpeg", 0.65);
+        showImgPreview();
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+  var zoomEl = document.getElementById("imgzoom");
+  var zoomImg = document.getElementById("imgzoom-img");
+  function openZoom(src){ zoomImg.src = src; zoomEl.classList.add("show"); }
+  document.getElementById("imgzoom-close").addEventListener("click", function(){ zoomEl.classList.remove("show"); zoomImg.src = ""; });
+  zoomEl.addEventListener("click", function(ev){ if(ev.target === zoomEl){ zoomEl.classList.remove("show"); zoomImg.src = ""; } });
   function subRow(name, amount){
     var row = document.createElement("div"); row.className = "subrow";
     var n = document.createElement("input"); n.type = "text"; n.placeholder = "品項名稱"; n.value = name || "";
@@ -1263,6 +1317,8 @@ details.airportfold[open] .fold-closed{display:none}
     cardEl.value = (e.card === "fubon-j" || e.card === "fubon-basic") ? "fubon" : (e.card || "other");
     amtEl.value = e.amount;
     curEl.value = e.cur || "JPY";
+    taxfreeEl.checked = !!e.taxFree;
+    pendingImg = e.img || ""; imgEl.value = ""; showImgPreview();
     setSubs(e.subs || []);
     addBtn.textContent = "儲存修改";
     cancelBtn.style.display = "block";
@@ -1277,7 +1333,7 @@ details.airportfold[open] .fold-closed{display:none}
     cancelBtn.style.display = "none";
     deleteBtn.style.display = "none"; deleteBtn.classList.remove("armed"); deleteBtn.textContent = "刪除這一筆";
     editTip.classList.remove("show");
-    nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; setSubs([]);
+    nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; taxfreeEl.checked = false; pendingImg = ""; imgEl.value = ""; showImgPreview(); setSubs([]);
   }
   var deleteTimer = null;
   deleteBtn.addEventListener("click", function(){
@@ -1296,10 +1352,12 @@ details.airportfold[open] .fold-closed{display:none}
     var div = document.createElement("div"); div.className = "entry";
     var left = document.createElement("div");
     var b = document.createElement("b"); b.textContent = e.name;
+    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "🧾 TAX FREE 退稅"; b.appendChild(tb); }
     var sub = document.createElement("div"); sub.className = "small";
     sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
     left.appendChild(b); left.appendChild(sub);
     if(e.note){ var nt = document.createElement("div"); nt.className = "note"; nt.textContent = e.note; left.appendChild(nt); }
+    if(e.img){ var th = document.createElement("img"); th.className = "receipt-thumb"; th.src = e.img; th.alt = "收據照片"; (function(src){ th.addEventListener("click", function(){ openZoom(src); }); })(e.img); left.appendChild(th); }
     var right = document.createElement("div"); right.className = "amt";
     right.textContent = (e.cur === "JPY" ? "¥" + fmt(e.amount) : "NT$ " + fmt(e.amount)) + " → NT$ " + fmt(tw);
     var ops = document.createElement("div"); ops.className = "ops";
@@ -1475,7 +1533,14 @@ details.airportfold[open] .fold-closed{display:none}
   });
 
   function toTwd(e){ return e.cur === "JPY" ? e.amount * rate() : e.amount; }
-  function saveLedger(){ LS.set(K.ledger, ledger); }
+  function saveLedger(){
+    try { localStorage.setItem(K.ledger, JSON.stringify(ledger)); }
+    catch(err){
+      /* 照片太大存不進去時，保留文字紀錄、拿掉照片再存 */
+      var slim = ledger.map(function(e){ var c = {}; for(var k in e){ if(k !== "img") c[k] = e[k]; } return c; });
+      try { localStorage.setItem(K.ledger, JSON.stringify(slim)); ledger = slim; } catch(e2){}
+    }
+  }
   function renderLedger(){
     var total = 0, byDay = {}, byCat = {};
     listEl.innerHTML = "";
@@ -1486,6 +1551,16 @@ details.airportfold[open] .fold-closed{display:none}
       listEl.appendChild(entryNode(e, i));
     });
     totalEl.textContent = "總計：NT$ " + fmt(total) + "（共 " + ledger.length + " 筆）";
+    (function(){
+      taxfreeListEl.innerHTML = "";
+      var tf = [];
+      ledger.forEach(function(e, i){ if(e.taxFree) tf.push(i); });
+      if(!tf.length){ taxfreeListEl.textContent = "尚無退稅收據"; return; }
+      var head = document.createElement("div"); head.className = "small";
+      head.textContent = "共 " + tf.length + " 張，12/21 到成田 T2 3F 海關自助機逐張掃護照確認，確認後領日圓現金。退稅商品不要拆封。";
+      taxfreeListEl.appendChild(head);
+      tf.forEach(function(i){ taxfreeListEl.appendChild(entryNode(ledger[i], i)); });
+    })();
     function lines(obj){
       var keys = Object.keys(obj);
       if(!keys.length) return "尚無紀錄";
@@ -1504,9 +1579,9 @@ details.airportfold[open] .fold-closed{display:none}
     var cat = catEl.value === "__custom" ? (catCustomEl.value.trim() || "其他") : catEl.value;
     var subs = collectSubs();
     if(subs.length){ amount = 0; subs.forEach(function(x){ amount += x.amount; }); }
-    var rec = { day: dayEl.value, cat: cat, name: name, note: noteEl.value.trim(), subs: subs, card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() };
+    var rec = { day: dayEl.value, cat: cat, name: name, note: noteEl.value.trim(), subs: subs, taxFree: !!taxfreeEl.checked, img: pendingImg, card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() };
     if(editingIndex >= 0 && ledger[editingIndex]){ rec.ts = ledger[editingIndex].ts || rec.ts; ledger[editingIndex] = rec; endEdit(); }
-    else { ledger.push(rec); nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; setSubs([]); }
+    else { ledger.push(rec); nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; taxfreeEl.checked = false; pendingImg = ""; imgEl.value = ""; showImgPreview(); setSubs([]); }
     saveLedger(); renderLedger();
   });
 
