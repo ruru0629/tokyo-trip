@@ -177,6 +177,26 @@ header h1{padding-right:70px}
 .snowman-fixed{position:fixed;right:10px;bottom:8px;z-index:36;transform:scale(.66);transform-origin:bottom right;animation:snowbob 3.2s ease-in-out infinite}
 @keyframes snowbob{0%,100%{transform:scale(.66) translateY(0)}50%{transform:scale(.66) translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.snowfall i,.snowman-fixed{animation:none}}
+
+/* 2026-12-19 adjustments */
+details.airportfold{margin:0}
+details.airportfold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.airportfold>summary::-webkit-details-marker{display:none}
+details.airportfold>summary h2{margin:0}
+.foldbtn{flex:0 0 auto;background:#eef6fd;color:#5b8fc4;border:1.5px solid #cfe4f5;border-radius:12px;padding:8px 14px;font-size:14px;font-weight:800}
+details.airportfold .fold-open{display:none}
+details.airportfold[open] .fold-open{display:inline}
+details.airportfold[open] .fold-closed{display:none}
+.entry .note{font-size:13px;color:#7a7486;line-height:1.55;margin-top:2px;white-space:pre-wrap}
+.entry .ops{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.ops button{width:auto;margin:0;padding:4px 10px;font-size:13px;border-radius:999px}
+.qdetail{display:none;background:#fdf7fa;border:1px solid #f6e8ee;border-radius:12px;padding:8px 10px;margin:6px 0 10px}
+.qdetail.open{display:block}
+.qdetail .entry{padding:8px 0}
+.qtoggle{width:auto;margin:6px 0 2px;padding:5px 12px;font-size:13px;border-radius:999px;background:#eef6fd;color:#5b8fc4;border:1.5px solid #cfe4f5}
+.editing-tip{display:none;background:#fff2d9;color:#9a6b12;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.6;margin-top:10px}
+.editing-tip.show{display:block}
+
 /* Afternoon supplement notes (2026-12-17) */
 .supp{background:#fff;border:1.5px dashed #e79ab4;border-radius:16px;padding:13px 15px;margin:12px 0}
 .supp h4{margin:0 0 7px;font-size:14.5px;color:#c2547a}
@@ -218,8 +238,27 @@ header h1{padding-right:70px}
     <p class="small">住宿（Day 1–3）：住福シティハイドアウト 402 房，東京都新宿区大久保1丁目4-15 SLビル402。</p>
   </div>
 
+<section class="card blue" id="fx-card">
+  <h2>💱 匯率換算（JPY ↔ TWD）</h2>
+  <label class="field" for="fx-rate">匯率：1 JPY = 幾 TWD（可自行修改）</label>
+  <input id="fx-rate" type="number" inputmode="decimal" step="0.0001" min="0" value="0.2046">
+  <div class="row2">
+    <div>
+      <label class="field" for="fx-jpy">日幣 JPY</label>
+      <input id="fx-jpy" type="number" inputmode="decimal" min="0" placeholder="例如 10000">
+    </div>
+    <div>
+      <label class="field" for="fx-twd">台幣 TWD</label>
+      <input id="fx-twd" type="number" inputmode="decimal" min="0" placeholder="例如 2000">
+    </div>
+  </div>
+  <div class="result" id="fx-result">輸入任一邊即可換算</div>
+  <p class="small">預設匯率 1 JPY ≈ 0.2046 TWD，查詢日期 2026-12-16（市場中間價，銀行與刷卡匯率會略有不同）。來源：<a href="https://currsy.com/charts/TWD/JPY" target="_blank" rel="noopener">Currsy JPY/TWD</a>、<a href="https://finnhub.io/?q=%22JPY%2FTWD%22" target="_blank" rel="noopener">Finnhub JPY/TWD</a>。</p>
+</section>
+
   <div class="card blue">
-    <h2>🚄 今天 12/17（四）前往機場</h2>
+    <details class="airportfold">
+    <summary><h2>🚄 12/17（四）前往機場</h2><span class="foldbtn"><span class="fold-closed">展開</span><span class="fold-open">收起</span></span></summary>
     <p class="small">嘉義 → 高鐵桃園站 → 機場捷運 → 桃園機場第一航廈（T1）。時刻查詢日期 2026-12-17，出發前請再以高鐵與桃園捷運官方公告為準。</p>
     <div class="tl">
       <div class="tl-item">
@@ -268,6 +307,7 @@ header h1{padding-right:70px}
       </div>
     </div>
     <div class="walk">轉乘提醒：23:40 抵桃園站 → 23:49 機捷末班，約 9 分鐘偏趕，但步行約 5 分鐘接得上，下車後直接快步走不要停留。若沒趕上機捷末班，到高鐵桃園站計程車招呼站搭計程車，約 15–20 分鐘、約 NT$360–400（跳錶計費），約 00:10 前後抵達 T1，一樣來得及 03:50 報到，不用慌。</div>
+    </details>
   </div>
 
   <div class="zoomwrap">
@@ -319,23 +359,6 @@ header h1{padding-right:70px}
   </div>
 </header>
 
-<section class="card blue" id="fx-card">
-  <h2>💱 匯率換算（JPY ↔ TWD）</h2>
-  <label class="field" for="fx-rate">匯率：1 JPY = 幾 TWD（可自行修改）</label>
-  <input id="fx-rate" type="number" inputmode="decimal" step="0.0001" min="0" value="0.2046">
-  <div class="row2">
-    <div>
-      <label class="field" for="fx-jpy">日幣 JPY</label>
-      <input id="fx-jpy" type="number" inputmode="decimal" min="0" placeholder="例如 10000">
-    </div>
-    <div>
-      <label class="field" for="fx-twd">台幣 TWD</label>
-      <input id="fx-twd" type="number" inputmode="decimal" min="0" placeholder="例如 2000">
-    </div>
-  </div>
-  <div class="result" id="fx-result">輸入任一邊即可換算</div>
-  <p class="small">預設匯率 1 JPY ≈ 0.2046 TWD，查詢日期 2026-12-16（市場中間價，銀行與刷卡匯率會略有不同）。來源：<a href="https://currsy.com/charts/TWD/JPY" target="_blank" rel="noopener">Currsy JPY/TWD</a>、<a href="https://finnhub.io/?q=%22JPY%2FTWD%22" target="_blank" rel="noopener">Finnhub JPY/TWD</a>。</p>
-</section>
 
 <section class="card" id="ledger-card">
   <div class="toggle-head">
@@ -343,7 +366,7 @@ header h1{padding-right:70px}
     <button type="button" class="ghost" id="ledger-toggle">收起</button>
   </div>
   <div class="collapsible-body">
-    <label class="field" for="led-day">天數</label>
+    <label class="field" for="led-day">天數（會自動跳到今天，補記帳再自己改）</label>
     <select id="led-day">
       <option value="出發前">出發前</option>
       <option value="Day 1">Day 1 · 12/18</option>
@@ -364,6 +387,8 @@ header h1{padding-right:70px}
     </div>
     <label class="field" for="led-name">名稱</label>
     <input id="led-name" type="text" placeholder="例如：LE LABO 護手霜">
+    <label class="field" for="led-note">消費內容（買了什麼，可填可不填）</label>
+    <textarea id="led-note" rows="2" placeholder="例如：feat. Bright C ×3、芝麻明 EX、DHC 速攻藍莓"></textarea>
     <label class="field" for="led-card">付款方式（選卡自動算額度、選現金自動扣餘額）</label>
     <select id="led-card">
       <option value="jiho-hot">聯邦吉鶴卡（熱門商店）· 上限 NT$20,000</option>
@@ -388,7 +413,9 @@ header h1{padding-right:70px}
         </select>
       </div>
     </div>
+    <div class="editing-tip" id="led-editing-tip">正在編輯這一筆，改好按「儲存修改」；不想改了按「取消編輯」。</div>
     <button type="button" id="led-add">新增</button>
+    <button type="button" class="ghost" id="led-cancel" style="display:none">取消編輯</button>
     <div class="result" id="led-total">總計：NT$ 0</div>
     <div class="stats">
       <div class="box"><b>依天數</b><div id="led-by-day">尚無紀錄</div></div>
@@ -1154,6 +1181,86 @@ header h1{padding-right:70px}
   var catCustomWrap = document.getElementById("led-cat-custom-wrap");
   var catCustomEl = document.getElementById("led-cat-custom");
   var nameEl = document.getElementById("led-name");
+  var noteEl = document.getElementById("led-note");
+  var addBtn = document.getElementById("led-add");
+  var cancelBtn = document.getElementById("led-cancel");
+  var editTip = document.getElementById("led-editing-tip");
+  var editingIndex = -1;
+  var openQuota = {};
+  /* 天數自動跳今天（2026-12-18 起 Day 1） */
+  (function(){
+    var now = new Date();
+    var y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate();
+    var v = "出發前";
+    if(y === 2026 && mo === 12){
+      if(d === 18) v = "Day 1"; else if(d === 19) v = "Day 2"; else if(d === 20) v = "Day 3"; else if(d >= 21) v = "Day 4";
+    } else if(y > 2026 || (y === 2026 && mo > 12)) { v = "Day 4"; }
+    dayEl.value = v;
+  })();
+  function startEdit(i){
+    var e = ledger[i]; if(!e) return;
+    editingIndex = i;
+    dayEl.value = e.day;
+    var known = ["購物","食物","交通"];
+    if(known.indexOf(e.cat) >= 0){ catEl.value = e.cat; catCustomWrap.style.display = "none"; }
+    else { catEl.value = "__custom"; catCustomWrap.style.display = "block"; catCustomEl.value = e.cat || ""; }
+    nameEl.value = e.name || "";
+    noteEl.value = e.note || "";
+    cardEl.value = (e.card === "fubon-j" || e.card === "fubon-basic") ? "fubon" : (e.card || "other");
+    amtEl.value = e.amount;
+    curEl.value = e.cur || "JPY";
+    addBtn.textContent = "儲存修改";
+    cancelBtn.style.display = "block";
+    editTip.classList.add("show");
+    document.getElementById("ledger-card").scrollIntoView({behavior:"smooth", block:"start"});
+    nameEl.focus();
+  }
+  function endEdit(){
+    editingIndex = -1;
+    addBtn.textContent = "新增";
+    cancelBtn.style.display = "none";
+    editTip.classList.remove("show");
+    nameEl.value = ""; noteEl.value = ""; amtEl.value = "";
+  }
+  cancelBtn.addEventListener("click", endEdit);
+  function entryNode(e, i){
+    var tw = toTwd(e);
+    var div = document.createElement("div"); div.className = "entry";
+    var left = document.createElement("div");
+    var b = document.createElement("b"); b.textContent = e.name;
+    var sub = document.createElement("div"); sub.className = "small";
+    sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
+    left.appendChild(b); left.appendChild(sub);
+    if(e.note){ var nt = document.createElement("div"); nt.className = "note"; nt.textContent = e.note; left.appendChild(nt); }
+    var right = document.createElement("div"); right.className = "amt";
+    right.textContent = (e.cur === "JPY" ? "¥" + fmt(e.amount) : "NT$ " + fmt(e.amount)) + " → NT$ " + fmt(tw);
+    var ops = document.createElement("div"); ops.className = "ops";
+    var ed = document.createElement("button"); ed.type = "button"; ed.className = "ghost"; ed.textContent = "編輯";
+    ed.addEventListener("click", function(){ startEdit(i); });
+    var del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "刪除";
+    del.addEventListener("click", function(){ ledger.splice(i, 1); if(editingIndex === i) endEdit(); saveLedger(); renderLedger(); });
+    ops.appendChild(ed); ops.appendChild(del);
+    right.appendChild(ops);
+    div.appendChild(left); div.appendChild(right);
+    return div;
+  }
+  function quotaDetail(key, matchFn){
+    var wrap = document.createElement("div");
+    var btn = document.createElement("button"); btn.type = "button"; btn.className = "qtoggle";
+    var det = document.createElement("div"); det.className = "qdetail";
+    var count = 0;
+    ledger.forEach(function(e, i){ if(matchFn(e)){ det.appendChild(entryNode(e, i)); count++; } });
+    if(!count){ var em = document.createElement("div"); em.className = "small"; em.textContent = "這張卡還沒有紀錄"; det.appendChild(em); }
+    btn.textContent = (openQuota[key] ? "收起細項" : "展開細項") + "（" + count + " 筆）";
+    if(openQuota[key]) det.classList.add("open");
+    btn.addEventListener("click", function(){
+      openQuota[key] = !openQuota[key];
+      det.classList.toggle("open", !!openQuota[key]);
+      btn.textContent = (openQuota[key] ? "收起細項" : "展開細項") + "（" + count + " 筆）";
+    });
+    wrap.appendChild(btn); wrap.appendChild(det);
+    return wrap;
+  }
   var cardEl = document.getElementById("led-card");
   var amtEl = document.getElementById("led-amount");
   var curEl = document.getElementById("led-cur");
@@ -1190,24 +1297,26 @@ header h1{padding-right:70px}
     /* J 卡加碼刷超過上限的部分，自動以基本回饋計算 */
     var bonusUsed = Math.min(fubonBonus, 33333);
     var basicTotal = fubonBasic + Math.max(0, fubonBonus - 33333);
+    var isFubon = function(e){ return e.card === "fubon" || e.card === "fubon-j" || e.card === "fubon-basic"; };
     var display = [
-      { name:"聯邦吉鶴卡（熱門商店）", used: spent["jiho-hot"] || 0, cap:20000 },
-      { name:"富邦 J 卡（加碼）", used: bonusUsed, cap:33333 },
-      { name:"永豐大戶卡", used: spent["sinopac"] || 0, cap:16000 },
-      { name:"聯邦吉鶴卡（一般感應）", used: jihoTotal, cap:40000 },
-      { name:"台新 Pay+（掃碼）", used: spent["taishin-pay"] || 0, cap:0 },
-      { name:"台新 Richart 卡（實體）", used: spent["taishin"] || 0, cap:0 },
-      { name:"富邦 J 卡（基本）", used: basicTotal, cap:0 }
+      { key:"jiho-hot", name:"聯邦吉鶴卡（熱門商店）", used: spent["jiho-hot"] || 0, cap:20000, match:function(e){ return e.card === "jiho-hot"; } },
+      { key:"fubon-bonus", name:"富邦 J 卡（加碼）", used: bonusUsed, cap:33333, match:function(e){ return isFubon(e) && toTwd(e) >= 1000; } },
+      { key:"sinopac", name:"永豐大戶卡", used: spent["sinopac"] || 0, cap:16000, match:function(e){ return e.card === "sinopac"; } },
+      { key:"jiho", name:"聯邦吉鶴卡（一般感應）", used: jihoTotal, cap:40000, match:function(e){ return e.card === "jiho" || e.card === "jiho-hot"; } },
+      { key:"taishin-pay", name:"台新 Pay+（掃碼）", used: spent["taishin-pay"] || 0, cap:0, match:function(e){ return e.card === "taishin-pay"; } },
+      { key:"taishin", name:"台新 Richart 卡（實體）", used: spent["taishin"] || 0, cap:0, match:function(e){ return e.card === "taishin"; } },
+      { key:"fubon-basic", name:"富邦 J 卡（基本）", used: basicTotal, cap:0, match:function(e){ return isFubon(e) && toTwd(e) < 1000; } },
+      { key:"cash", name:"現金（日圓）", used: spent["cash"] || 0, cap:0, match:function(e){ return e.card === "cash"; } },
+      { key:"other", name:"其他", used: spent["other"] || 0, cap:0, match:function(e){ return e.card === "other" || !e.card; } }
     ];
     quotaEl.innerHTML = "";
-    var unlimLines = [];
     display.forEach(function(c){
+      var row = document.createElement("div"); row.className = "qrow";
+      var head = document.createElement("div"); head.className = "qhead";
+      var nm = document.createElement("span"); nm.className = "qname"; nm.textContent = c.name;
+      var lf = document.createElement("span"); lf.className = "qleft";
       if(c.cap > 0){
-        var left = Math.max(0, c.cap - c.used);
-        var row = document.createElement("div"); row.className = "qrow";
-        var head = document.createElement("div"); head.className = "qhead";
-        var nm = document.createElement("span"); nm.className = "qname"; nm.textContent = c.name;
-        var lf = document.createElement("span"); lf.className = "qleft"; lf.textContent = "NT$ " + fmt(left);
+        lf.textContent = "NT$ " + fmt(Math.max(0, c.cap - c.used));
         head.appendChild(nm); head.appendChild(lf);
         var sub = document.createElement("div"); sub.className = "qsub";
         sub.textContent = "已刷 NT$ " + fmt(c.used) + "／上限 NT$ " + fmt(c.cap);
@@ -1216,19 +1325,16 @@ header h1{padding-right:70px}
         fill.style.width = Math.min(100, c.used / c.cap * 100) + "%";
         bar.appendChild(fill);
         row.appendChild(head); row.appendChild(sub); row.appendChild(bar);
-        quotaEl.appendChild(row);
       } else {
-        unlimLines.push(c.name + "：已刷 NT$ " + fmt(c.used) + "（無上限）");
+        lf.textContent = "NT$ " + fmt(c.used);
+        head.appendChild(nm); head.appendChild(lf);
+        var sub2 = document.createElement("div"); sub2.className = "qsub";
+        sub2.textContent = "已刷（無上限）";
+        row.appendChild(head); row.appendChild(sub2);
       }
+      row.appendChild(quotaDetail(c.key, c.match));
+      quotaEl.appendChild(row);
     });
-    if(unlimLines.length){
-      var un = document.createElement("div"); un.className = "qunlim";
-      unlimLines.forEach(function(t, i){
-        un.appendChild(document.createTextNode(t));
-        if(i < unlimLines.length - 1) un.appendChild(document.createElement("br"));
-      });
-      quotaEl.appendChild(un);
-    }
   }
 
   var cashInitEl = document.getElementById("cash-init");
@@ -1286,20 +1392,7 @@ header h1{padding-right:70px}
       var tw = toTwd(e); total += tw;
       byDay[e.day] = (byDay[e.day] || 0) + tw;
       byCat[e.cat] = (byCat[e.cat] || 0) + tw;
-      var div = document.createElement("div"); div.className = "entry";
-      var left = document.createElement("div");
-      var b = document.createElement("b"); b.textContent = e.name;
-      var sub = document.createElement("div"); sub.className = "small";
-      sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
-      left.appendChild(b); left.appendChild(sub);
-      var right = document.createElement("div"); right.className = "amt";
-      right.textContent = (e.cur === "JPY" ? "¥" + fmt(e.amount) : "NT$ " + fmt(e.amount)) + " → NT$ " + fmt(tw) + " ";
-      var del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "✕";
-      del.setAttribute("aria-label", "刪除這筆");
-      del.addEventListener("click", function(){ ledger.splice(i, 1); saveLedger(); renderLedger(); });
-      right.appendChild(del);
-      div.appendChild(left); div.appendChild(right);
-      listEl.appendChild(div);
+      listEl.appendChild(entryNode(e, i));
     });
     totalEl.textContent = "總計：NT$ " + fmt(total) + "（共 " + ledger.length + " 筆）";
     function lines(obj){
@@ -1312,15 +1405,16 @@ header h1{padding-right:70px}
     renderQuota();
     renderCash();
   }
-  document.getElementById("led-add").addEventListener("click", function(){
+  addBtn.addEventListener("click", function(){
     var amount = parseFloat(amtEl.value);
     var name = nameEl.value.trim();
     if(!name){ nameEl.focus(); return; }
     if(!isFinite(amount) || amount <= 0){ amtEl.focus(); return; }
     var cat = catEl.value === "__custom" ? (catCustomEl.value.trim() || "其他") : catEl.value;
-    ledger.push({ day: dayEl.value, cat: cat, name: name, card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() });
+    var rec = { day: dayEl.value, cat: cat, name: name, note: noteEl.value.trim(), card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() };
+    if(editingIndex >= 0 && ledger[editingIndex]){ rec.ts = ledger[editingIndex].ts || rec.ts; ledger[editingIndex] = rec; endEdit(); }
+    else { ledger.push(rec); nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; }
     saveLedger(); renderLedger();
-    nameEl.value = ""; amtEl.value = "";
   });
   var clearBtn = document.getElementById("led-clear");
   var clearTimer = null;

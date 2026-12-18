@@ -1,5 +1,5 @@
 // Tokyo trip guide offline cache
-var CACHE = 'tokyo-trip-v13-20261218';
+var CACHE = 'tokyo-trip-v14-20261219';
 var CORE = ['./', './index.html'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(CORE); }).then(function(){ return self.skipWaiting(); }));
