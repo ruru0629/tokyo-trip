@@ -197,6 +197,14 @@ details.airportfold[open] .fold-closed{display:none}
 .editing-tip{display:none;background:#fff2d9;color:#9a6b12;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.6;margin-top:10px}
 .editing-tip.show{display:block}
 
+
+.subrow{display:grid;grid-template-columns:1fr 110px 40px;gap:8px;margin-top:8px;align-items:center}
+.subrow button{margin:0;padding:10px 0;font-size:15px}
+.sublist{display:none;margin-top:6px;background:#fdf7fa;border:1px solid #f6e8ee;border-radius:12px;padding:8px 10px}
+.sublist.open{display:block}
+.subline{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;line-height:1.7;color:#5a5468}
+.subline b{font-family:Inter,sans-serif;color:#c2547a;white-space:nowrap}
+
 /* Afternoon supplement notes (2026-12-17) */
 .supp{background:#fff;border:1.5px dashed #e79ab4;border-radius:16px;padding:13px 15px;margin:12px 0}
 .supp h4{margin:0 0 7px;font-size:14.5px;color:#c2547a}
@@ -387,7 +395,7 @@ details.airportfold[open] .fold-closed{display:none}
     </div>
     <label class="field" for="led-name">名稱</label>
     <input id="led-name" type="text" placeholder="例如：LE LABO 護手霜">
-    <label class="field" for="led-note">消費內容（買了什麼，可填可不填）</label>
+    <label class="field" for="led-note">備註（可填可不填）</label>
     <textarea id="led-note" rows="2" placeholder="例如：feat. Bright C ×3、芝麻明 EX、DHC 速攻藍莓"></textarea>
     <label class="field" for="led-card">付款方式（選卡自動算額度、選現金自動扣餘額）</label>
     <select id="led-card">
@@ -413,9 +421,14 @@ details.airportfold[open] .fold-closed{display:none}
         </select>
       </div>
     </div>
+    <label class="field">消費明細（一項一項打，總金額會自動加總；不打明細就用上面的金額）</label>
+    <div id="led-subs"></div>
+    <button type="button" class="ghost" id="led-sub-add">＋ 新增品項</button>
+    <div class="result" id="led-sub-total" style="display:none"></div>
     <div class="editing-tip" id="led-editing-tip">正在編輯這一筆，改好按「儲存修改」；不想改了按「取消編輯」。</div>
     <button type="button" id="led-add">新增</button>
     <button type="button" class="ghost" id="led-cancel" style="display:none">取消編輯</button>
+    <button type="button" class="danger" id="led-delete" style="display:none">刪除這一筆</button>
     <div class="result" id="led-total">總計：NT$ 0</div>
     <div class="stats">
       <div class="box"><b>依天數</b><div id="led-by-day">尚無紀錄</div></div>
@@ -429,7 +442,6 @@ details.airportfold[open] .fold-closed{display:none}
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
     <div id="led-list"></div>
-    <button type="button" class="danger" id="led-clear">清空全部</button>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
   </div>
 </section>
@@ -1187,6 +1199,48 @@ details.airportfold[open] .fold-closed{display:none}
   var editTip = document.getElementById("led-editing-tip");
   var editingIndex = -1;
   var openQuota = {};
+  var openSubs = {};
+  var subsEl = document.getElementById("led-subs");
+  var subTotalEl = document.getElementById("led-sub-total");
+  var deleteBtn = document.getElementById("led-delete");
+  function subRow(name, amount){
+    var row = document.createElement("div"); row.className = "subrow";
+    var n = document.createElement("input"); n.type = "text"; n.placeholder = "品項名稱"; n.value = name || "";
+    var a = document.createElement("input"); a.type = "number"; a.inputMode = "decimal"; a.min = "0"; a.placeholder = "金額"; a.value = (amount === undefined || amount === null) ? "" : amount;
+    var x = document.createElement("button"); x.type = "button"; x.className = "ghost"; x.textContent = "✕";
+    x.setAttribute("aria-label", "移除品項");
+    x.addEventListener("click", function(){ row.remove(); refreshSubTotal(); });
+    n.addEventListener("input", refreshSubTotal); a.addEventListener("input", refreshSubTotal);
+    row.appendChild(n); row.appendChild(a); row.appendChild(x);
+    return row;
+  }
+  function collectSubs(){
+    var subs = [];
+    subsEl.querySelectorAll(".subrow").forEach(function(row){
+      var ins = row.querySelectorAll("input");
+      var nm = ins[0].value.trim(); var am = parseFloat(ins[1].value);
+      if(nm && isFinite(am) && am > 0) subs.push({ name: nm, amount: am });
+    });
+    return subs;
+  }
+  function refreshSubTotal(){
+    var subs = collectSubs();
+    if(subs.length){
+      var sum = 0; subs.forEach(function(x){ sum += x.amount; });
+      subTotalEl.style.display = "block";
+      subTotalEl.textContent = "明細合計：" + (curEl.value === "JPY" ? "¥" : "NT$ ") + fmt(sum) + "（" + subs.length + " 項）";
+      amtEl.value = sum;
+    } else {
+      subTotalEl.style.display = "none"; subTotalEl.textContent = "";
+    }
+  }
+  document.getElementById("led-sub-add").addEventListener("click", function(){ subsEl.appendChild(subRow("", "")); });
+  curEl.addEventListener("change", refreshSubTotal);
+  function setSubs(subs){
+    subsEl.innerHTML = "";
+    (subs || []).forEach(function(x){ subsEl.appendChild(subRow(x.name, x.amount)); });
+    refreshSubTotal();
+  }
   /* 天數自動跳今天（2026-12-18 起 Day 1） */
   (function(){
     var now = new Date();
@@ -1209,8 +1263,10 @@ details.airportfold[open] .fold-closed{display:none}
     cardEl.value = (e.card === "fubon-j" || e.card === "fubon-basic") ? "fubon" : (e.card || "other");
     amtEl.value = e.amount;
     curEl.value = e.cur || "JPY";
+    setSubs(e.subs || []);
     addBtn.textContent = "儲存修改";
     cancelBtn.style.display = "block";
+    deleteBtn.style.display = "block"; deleteBtn.classList.remove("armed"); deleteBtn.textContent = "刪除這一筆";
     editTip.classList.add("show");
     document.getElementById("ledger-card").scrollIntoView({behavior:"smooth", block:"start"});
     nameEl.focus();
@@ -1219,9 +1275,21 @@ details.airportfold[open] .fold-closed{display:none}
     editingIndex = -1;
     addBtn.textContent = "新增";
     cancelBtn.style.display = "none";
+    deleteBtn.style.display = "none"; deleteBtn.classList.remove("armed"); deleteBtn.textContent = "刪除這一筆";
     editTip.classList.remove("show");
-    nameEl.value = ""; noteEl.value = ""; amtEl.value = "";
+    nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; setSubs([]);
   }
+  var deleteTimer = null;
+  deleteBtn.addEventListener("click", function(){
+    if(editingIndex < 0) return;
+    if(deleteBtn.classList.contains("armed")){
+      ledger.splice(editingIndex, 1); endEdit(); saveLedger(); renderLedger();
+      if(deleteTimer) clearTimeout(deleteTimer);
+    } else {
+      deleteBtn.classList.add("armed"); deleteBtn.textContent = "確定刪除？再按一次";
+      deleteTimer = setTimeout(function(){ deleteBtn.classList.remove("armed"); deleteBtn.textContent = "刪除這一筆"; }, 4000);
+    }
+  });
   cancelBtn.addEventListener("click", endEdit);
   function entryNode(e, i){
     var tw = toTwd(e);
@@ -1237,11 +1305,34 @@ details.airportfold[open] .fold-closed{display:none}
     var ops = document.createElement("div"); ops.className = "ops";
     var ed = document.createElement("button"); ed.type = "button"; ed.className = "ghost"; ed.textContent = "編輯";
     ed.addEventListener("click", function(){ startEdit(i); });
-    var del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "刪除";
-    del.addEventListener("click", function(){ ledger.splice(i, 1); if(editingIndex === i) endEdit(); saveLedger(); renderLedger(); });
-    ops.appendChild(ed); ops.appendChild(del);
+    ops.appendChild(ed);
     right.appendChild(ops);
     div.appendChild(left); div.appendChild(right);
+    if(e.subs && e.subs.length){
+      var key = "s" + i;
+      var tgl = document.createElement("button"); tgl.type = "button"; tgl.className = "qtoggle";
+      var sl = document.createElement("div"); sl.className = "sublist";
+      e.subs.forEach(function(x){
+        var ln = document.createElement("div"); ln.className = "subline";
+        var lnL = document.createElement("span"); lnL.textContent = x.name;
+        var lnR = document.createElement("b"); lnR.textContent = (e.cur === "JPY" ? "¥" : "NT$ ") + fmt(x.amount);
+        ln.appendChild(lnL); ln.appendChild(lnR); sl.appendChild(ln);
+      });
+      var tot = document.createElement("div"); tot.className = "subline";
+      var totL = document.createElement("span"); totL.textContent = "合計";
+      var totR = document.createElement("b"); totR.textContent = (e.cur === "JPY" ? "¥" : "NT$ ") + fmt(e.amount);
+      tot.appendChild(totL); tot.appendChild(totR); sl.appendChild(tot);
+      tgl.textContent = (openSubs[key] ? "收起明細" : "展開明細") + "（" + e.subs.length + " 項）";
+      if(openSubs[key]) sl.classList.add("open");
+      tgl.addEventListener("click", function(){
+        openSubs[key] = !openSubs[key];
+        sl.classList.toggle("open", !!openSubs[key]);
+        tgl.textContent = (openSubs[key] ? "收起明細" : "展開明細") + "（" + e.subs.length + " 項）";
+      });
+      var wrap = document.createElement("div");
+      wrap.appendChild(div); wrap.appendChild(tgl); wrap.appendChild(sl);
+      return wrap;
+    }
     return div;
   }
   function quotaDetail(key, matchFn){
@@ -1411,22 +1502,12 @@ details.airportfold[open] .fold-closed{display:none}
     if(!name){ nameEl.focus(); return; }
     if(!isFinite(amount) || amount <= 0){ amtEl.focus(); return; }
     var cat = catEl.value === "__custom" ? (catCustomEl.value.trim() || "其他") : catEl.value;
-    var rec = { day: dayEl.value, cat: cat, name: name, note: noteEl.value.trim(), card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() };
+    var subs = collectSubs();
+    if(subs.length){ amount = 0; subs.forEach(function(x){ amount += x.amount; }); }
+    var rec = { day: dayEl.value, cat: cat, name: name, note: noteEl.value.trim(), subs: subs, card: cardEl.value, amount: amount, cur: curEl.value, ts: Date.now() };
     if(editingIndex >= 0 && ledger[editingIndex]){ rec.ts = ledger[editingIndex].ts || rec.ts; ledger[editingIndex] = rec; endEdit(); }
-    else { ledger.push(rec); nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; }
+    else { ledger.push(rec); nameEl.value = ""; noteEl.value = ""; amtEl.value = ""; setSubs([]); }
     saveLedger(); renderLedger();
-  });
-  var clearBtn = document.getElementById("led-clear");
-  var clearTimer = null;
-  clearBtn.addEventListener("click", function(){
-    if(clearBtn.classList.contains("armed")){
-      ledger = []; saveLedger(); renderLedger();
-      clearBtn.classList.remove("armed"); clearBtn.textContent = "清空全部";
-      if(clearTimer) clearTimeout(clearTimer);
-    } else {
-      clearBtn.classList.add("armed"); clearBtn.textContent = "確定清空？再按一次";
-      clearTimer = setTimeout(function(){ clearBtn.classList.remove("armed"); clearBtn.textContent = "清空全部"; }, 4000);
-    }
   });
 
   /* Ledger collapse (persisted) */
