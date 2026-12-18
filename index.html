@@ -206,9 +206,9 @@ details.airportfold[open] .fold-closed{display:none}
 .subline b{font-family:Inter,sans-serif;color:#c2547a;white-space:nowrap}
 
 
-.taxbadge{display:inline-block;background:#fff2d9;color:#9a6b12;border:1px solid #f0d48a;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .receipt-thumb{display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #f3dce5;margin-top:7px;cursor:pointer}
-.taxcheck{display:flex;align-items:center;gap:10px;background:#fff8e8;border:1.5px solid #f0d48a;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#9a6b12;cursor:pointer}
+.taxcheck{display:flex;align-items:center;gap:10px;background:#ffe5e8;border:1.5px solid #e63946;border-radius:12px;padding:11px 12px;margin-top:12px;font-size:15px;font-weight:700;color:#c1121f;cursor:pointer}
 .taxcheck input{width:22px;height:22px;flex:0 0 auto;accent-color:#e79ab4}
 .imgzoom{display:none;position:fixed;inset:0;z-index:120;background:rgba(61,58,69,.94);align-items:center;justify-content:center;padding:16px}
 .imgzoom.show{display:flex}
@@ -455,6 +455,7 @@ details.airportfold[open] .fold-closed{display:none}
       <div id="led-cash"></div>
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
+    <button type="button" class="ghost" id="led-seed-day1" style="margin-top:10px">帶入 Day 1 已整理 7 筆（湯圓幫你整理好的）</button>
     <div class="box" style="margin-top:10px"><b>🧾 退稅收據清單（12/21 機場用）</b><div id="led-taxfree-list">尚無退稅收據</div></div>
     <div id="led-list"></div>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
@@ -1251,6 +1252,24 @@ details.airportfold[open] .fold-closed{display:none}
       im.src = rd.result;
     };
     rd.readAsDataURL(f);
+  });
+  document.getElementById("led-seed-day1").addEventListener("click", function(){
+    var seed = [
+      {seedId:"d1-lodging", day:"d1", cat:"住宿", name:"住宿尾款", note:"", subs:[], taxFree:false, img:"", card:"cash", amount:30562, cur:"jpy"},
+      {seedId:"d1-kutsushitaya", day:"d1", cat:"購物", name:"靴下屋襪子", note:"LUMINE EST", subs:[{n:"襪子",a:1430},{n:"襪子",a:1650},{n:"襪子",a:1650}], taxFree:false, img:"", card:"jiho-general", amount:4730, cur:"jpy"},
+      {seedId:"d1-sundrug", day:"d1", cat:"購物", name:"Sundrug 藥妝", note:"", subs:[{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"feat. Bright C",a:2916},{n:"UHA 鐵＆葉酸軟糖",a:356},{n:"UHA 鐵軟糖",a:777}], taxFree:true, img:"", card:"jiho-general", amount:9881, cur:"jpy"},
+      {seedId:"d1-tutuanna", day:"d1", cat:"購物", name:"tutuanna", note:"QR Code 待註冊", subs:[{n:"光腿神器",a:1639},{n:"光腿神器",a:1639},{n:"光腿神器",a:1089},{n:"光腿神器",a:1309},{n:"光腿神器（花紋）",a:979}], taxFree:true, img:"", card:"jiho-general", amount:6655, cur:"jpy"},
+      {seedId:"d1-isetan", day:"d1", cat:"食物", name:"伊勢丹費南雪", note:"noix de beurre，食物未退稅", subs:[{n:"費南雪 10 入禮盒",a:3400},{n:"費南雪 5 入禮盒",a:1750},{n:"現烤費南雪 ×2",a:560},{n:"瑪德蓮",a:250}], taxFree:false, img:"", card:"jiho-general", amount:6436, cur:"jpy"},
+      {seedId:"d1-ibuki", day:"d1", cat:"食物", name:"伊吹壽喜燒", note:"", subs:[{n:"壽喜燒 ×2",a:9800},{n:"白飯（小）",a:200},{n:"烏龍麵",a:400}], taxFree:false, img:"", card:"cash", amount:10400, cur:"jpy"},
+      {seedId:"d1-ibuki-fee", day:"d1", cat:"食物", name:"伊吹刷卡手續費", note:"吉鶴卡", subs:[], taxFree:false, img:"", card:"jiho-general", amount:2400, cur:"jpy"}
+    ];
+    var added = 0;
+    seed.forEach(function(e){
+      var exists = ledger.some(function(x){ return x.seedId === e.seedId; });
+      if(!exists){ e.ts = Date.now(); ledger.push(e); added++; }
+    });
+    saveLedger(); renderLedger();
+    this.textContent = added ? ("已帶入 " + added + " 筆，照片點編輯補上就好") : "這 7 筆已經帶入過了，不會重複";
   });
   var zoomEl = document.getElementById("imgzoom");
   var zoomImg = document.getElementById("imgzoom-img");
