@@ -209,7 +209,9 @@ details.airportfold[open] .fold-closed{display:none}
 .subline b{font-family:Inter,sans-serif;color:#c2547a;white-space:nowrap}
 
 
-.taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:middle;letter-spacing:.4px}
+.taxbadge{display:inline-block;background:#e63946;color:#fff;border:1px solid #c1121f;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:7px;vertical-align:middle;letter-spacing:.4px;white-space:nowrap}
+.entry b{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pinkline{height:5px;border:none;border-radius:99px;background:linear-gradient(90deg,#f06a9b,#e58bb1);margin:14px 2px}
 .receipt-thumb{display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #f3dce5;margin-top:7px;cursor:pointer}
 .taxcheck{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#dd8fb4,#7ea9cf);border:none;border-radius:6px;padding:12px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(126,169,207,.35)}
 .taxcheck input{width:22px;height:22px;flex:0 0 auto;accent-color:#e79ab4}
@@ -458,6 +460,7 @@ details.airportfold[open] .fold-closed{display:none}
       <p class="small">付款方式選「現金（日圓）」記帳，會自動從現金餘額扣除；退稅領到現金後，把上面的總額往上改即可。</p>
     </div>
     <div class="box" style="margin-top:10px"><b>🧾 退稅收據清單（12/21 機場用）</b><div id="led-taxfree-list">尚無退稅收據</div></div>
+    <hr class="pinkline">
     <div id="led-list"></div>
     <p class="small">金額以台幣加總；日幣以目前匯率換算。資料存在這台裝置的瀏覽器（localStorage），換裝置不會同步。</p>
   </div>
@@ -1372,7 +1375,7 @@ details.airportfold[open] .fold-closed{display:none}
     var div = document.createElement("div"); div.className = "entry";
     var left = document.createElement("div");
     var b = document.createElement("b"); b.textContent = e.name;
-    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; if(afterBadge !== false){ tb.style.marginRight = "0"; tb.style.marginLeft = "7px"; b.appendChild(tb); } else { b.insertBefore(tb, b.firstChild); } }
+    if(e.taxFree){ var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; if(afterBadge !== false){ tb.style.marginRight = "0"; tb.style.marginLeft = "0"; b.appendChild(tb); } else { b.insertBefore(tb, b.firstChild); } }
     var sub = document.createElement("div"); sub.className = "small";
     sub.textContent = e.day + " · " + e.cat + " · " + cardName(e.card || "cash");
     left.appendChild(b); left.appendChild(sub);
