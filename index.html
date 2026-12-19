@@ -79,6 +79,8 @@ button.danger.armed{background:#c2547a;color:#fff}
 #tab-day4:checked ~ .tabbar label[for=tab-day4],
 #tab-check:checked ~ .tabbar label[for=tab-check],
 #tab-card:checked ~ .tabbar label[for=tab-card]{background:#e79ab4;border-color:#e79ab4;color:#fff}
+.tfrow{display:flex;align-items:center;gap:4px;padding:7px 2px;border-bottom:1px solid #f6e8ee;font-size:15px;font-weight:700}
+.tfamt{margin-left:auto;color:#d14d7e;font-size:14px;white-space:nowrap}
 .qbar{height:10px;background:#f6e7ef;border-radius:99px;overflow:hidden;margin:3px 0 9px}
 .cashbar{margin-top:12px}
 .qfill{height:100%;background:#e79ab4;border-radius:99px}
@@ -1577,7 +1579,15 @@ details.airportfold[open] .fold-closed{display:none}
       var head = document.createElement("div"); head.className = "small";
       head.textContent = "共 " + tf.length + " 張，12/21 到成田 T2 3F 海關自助機逐張掃護照確認，確認後領日圓現金。退稅商品不要拆封。";
       taxfreeListEl.appendChild(head);
-      tf.forEach(function(i){ taxfreeListEl.appendChild(entryNode(ledger[i], i)); });
+      tf.forEach(function(i){
+        var e = ledger[i];
+        var row = document.createElement("div"); row.className = "tfrow";
+        var nm = document.createElement("span"); nm.textContent = e.name;
+        var tb = document.createElement("span"); tb.className = "taxbadge"; tb.textContent = "TAX FREE"; tb.style.marginLeft = "7px";
+        var amt = document.createElement("span"); amt.className = "tfamt"; amt.textContent = "¥" + fmt(toJpy(e)) + " → NT$ " + fmt(toTwd(e));
+        row.appendChild(nm); row.appendChild(tb); row.appendChild(amt);
+        taxfreeListEl.appendChild(row);
+      });
     })();
     function lines(obj){
       var keys = Object.keys(obj);
